@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubControl - Submarine Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+            background-color: #fff;
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, #003366 0%, #004d80 100%);
+            padding: 2rem 1.5rem;
+            color: white;
+            box-shadow: 2px 0 15px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .sidebar-nav button {
+            background: transparent;
+            border: none;
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            text-align: left;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-nav button:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: #00bfff;
+        }
+
+        .sidebar-nav button.active {
+            background: rgba(0, 191, 255, 0.2);
+            border-left-color: #00bfff;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .main-content {
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #1a3a4a;
+            margin-bottom: 0.25rem;
+        }
+
+        .page-subtitle {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            border-top: 4px solid #003366;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-card.alert {
+            border-top-color: #dc3545;
+        }
+
+        .stat-card.warning {
+            border-top-color: #ff9800;
+        }
+
+        .stat-card.success {
+            border-top-color: #28a745;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #003366;
+            margin-top: 0.5rem;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-header {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 1rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        td {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-operational {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-maintenance {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-alert {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .btn {
+            background: #003366;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #004d80;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 51, 102, 0.3);
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            transition: border-color 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #003366;
+            box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .modal-header {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            color: #1a3a4a;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: flex-end;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1a3a4a;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #003366 0%, #00bfff 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-profile {
+            text-align: center;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 2rem;
+        }
+
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin: 0 auto 1rem;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-logo">🚢 SubControl</div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+                <button class="nav-btn" data-page="submarines">Submarines</button>
+                <button class="nav-btn" data-page="missions">Missions</button>
+                <button class="nav-btn" data-page="crew">Crew Management</button>
+                <button class="nav-btn" data-page="maintenance">Maintenance</button>
+                <button class="nav-btn" data-page="inventory">Inventory</button>
+                <button class="nav-btn" data-page="reports">Reports</button>
+            </nav>
+            <div class="user-profile">
+                <div class="user-avatar">👨‍⚓</div>
+                <div class="user-name">Captain Smith</div>
+                <div class="user-role">Fleet Commander</div>
+            </div>
+        </div>
+
+        <div style="flex: 1; display: flex; flex-direction: column;">
+            <div class="header">
+                <div>
+                    <div class="page-title" id="pageTitle">Dashboard</div>
+                    <div class="page-subtitle" id="pageSubtitle">Overview of fleet operations</div>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    <span style="font-size: 1.5rem;">🌍</span>
+                    <span style="color: #495057;">UTC: <span id="currentTime">00:00:00</span></span>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <!-- Dashboard Page -->
+                <div id="dashboard" class="page active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-label">Total Submarines</div>
+                            <div class="stat-value" id="totalSubs">0</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-label">Operational</div>
+                            <div class="stat-value" id="operationalSubs">0</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-label">In Maintenance</div>
+                            <div class="stat-value" id="maintenanceSubs">0</div>
+                        </div>
+                        <div class="stat-card alert">
+                            <div class="stat-label">Alert Status</div>
+                            <div class="stat-value" id="alertSubs">0</div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Fleet Status Overview</div>
+                        <table style="width: 100%; margin-top: 1rem;">
+                            <tr>
+                                <td><strong>Status</strong></td>
+                                <td style="text-align: right;"><strong>Count</strong></td>
+                                <td style="text-align: right;"><strong>Percentage</strong></td>
+                            </tr>
+                            <tr>
+                                <td>🟢 Operational</td>
+                                <td style="text-align: right;" id="dashOperational">0</td>
+                                <td style="text-align: right;" id="dashOperationalPct">0%</td>
+                            </tr>
+                            <tr>
+                                <td>🟡 Maintenance</td>
+                                <td style="text-align: right;" id="dashMaintenance">0</td>
+                                <td style="text-align: right;" id="dashMaintenancePct">0%</td>
+                            </tr>
+                            <tr>
+                                <td>🔴 Alert</td>
+                                <td style="text-align: right;" id="dashAlert">0</td>
+                                <td style="text-align: right;" id="dashAlertPct">0%</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="chart-title">Recent Activities</div>
+                        <div id="recentActivities" style="margin-top: 1rem;">
+                            <p style="color: #6c757d; text-align: center; padding: 2rem;">No recent activities</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submarines Page -->
+                <div id="submarines" class="page">
+                    <button class="btn" onclick="openAddSubmarineModal()">+ Add Submarine</button>
+                    
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                    <th>Depth (m)</th>
+                                    <th>Crew</th>
+                                    <th>Battery</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submarinesTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No submarines added yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Missions Page -->
+                <div id="missions" class="page">
+                    <button class="btn" onclick="openAddMissionModal()">+ Start Mission</button>
+                    
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Mission ID</th>
+                                    <th>Submarine</th>
+                                    <th>Objective</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>Progress</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="missionsTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No missions in progress</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Crew Management Page -->
+                <div id="crew" class="page">
+                    <button class="btn" onclick="openAddCrewModal()">+ Add Crew Member</button>
+                    
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Rank</th>
+                                    <th>Position</th>
+                                    <th>Assigned Sub</th>
+                                    <th>Status</th>
+                                    <th>Years Service</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crewTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No crew members added yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Maintenance Page -->
+                <div id="maintenance" class="page">
+                    <button class="btn" onclick="openAddMaintenanceModal()">+ Schedule Maintenance</button>
+                    
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Submarine</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>Est. Completion</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="maintenanceTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No maintenance scheduled</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Inventory Page -->
+                <div id="inventory" class="page">
+                    <button class="btn" onclick="openAddInventoryModal()">+ Add Item</button>
+                    
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Category</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Location</th>
+                                    <th>Reorder Level</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No inventory items</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reports Page -->
+                <div id="reports" class="page">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                        <div class="stat-card" onclick="generateReport('fleet')">
+                            <div class="stat-label">📊 Fleet Status Report</div>
+                            <div style="margin-top: 1rem; color: #003366; font-weight: 600; cursor: pointer;">Generate Report</div>
+                        </div>
+                        <div class="stat-card" onclick="generateReport('maintenance')">
+                            <div class="stat-label">🔧 Maintenance Report</div>
+                            <div style="margin-top: 1rem; color: #003366; font-weight: 600; cursor: pointer;">Generate Report</div>
+                        </div>
+                        <div class="stat-card" onclick="generateReport('missions')">
+                            <div class="stat-label">🎯 Missions Report</div>
+                            <div style="margin-top: 1rem; color: #003366; font-weight: 600; cursor: pointer;">Generate Report</div>
+                        </div>
+                        <div class="stat-card" onclick="generateReport('crew')">
+                            <div class="stat-label">👥 Crew Report</div>
+                            <div style="margin-top: 1rem; color: #003366; font-weight: 600; cursor: pointer;">Generate Report</div>
+                        </div>
+                    </div>
+
+                    <div class="table-container" style="margin-top: 2rem;">
+                        <div class="table-header">Generated Reports</div>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Report Name</th>
+                                    <th>Type</th>
+                                    <th>Generated</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTable">
+                                <tr>
+                                    <td colspan="4" style="text-align: center; padding: 3rem; color: #6c757d;">No reports generated yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Submarine Modal -->
+    <div id="addSubmarineModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addSubmarineModal')">×</button>
+            <div class="modal-header">Add New Submarine</div>
+            <form onsubmit="addSubmarine(event)">
+                <div class="form-group">
+                    <label>Submarine Name</label>
+                    <input type="text" id="subName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Class</label>
+                        <select id="subClass" required>
+                            <option value="">Select Class</option>
+                            <option value="Los Angeles">Los Angeles</option>
+                            <option value="Virginia">Virginia</option>
+                            <option value="Ohio">Ohio</option>
+                            <option value="Astute">Astute</option>
+                            <option value="Typhoon">Typhoon</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Commissioning Year</label>
+                        <input type="number" id="subYear" min="1950" max="2099" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Max Depth (meters)</label>
+                        <input type="number" id="subMaxDepth" min="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Crew Capacity</label>
+                        <input type="number" id="subCrew" min="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Displacement (tons)</label>
+                    <input type="number" id="subDisplacement" min="1000" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addSubmarineModal')">Cancel</button>
+                    <button type="submit" class="btn">Add Submarine</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Mission Modal -->
+    <div id="addMissionModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addMissionModal')">×</button>
+            <div class="modal-header">Start New Mission</div>
+            <form onsubmit="addMission(event)">
+                <div class="form-group">
+                    <label>Select Submarine</label>
+                    <select id="missionSub" required>
+                        <option value="">Choose a submarine</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mission Objective</label>
+                    <textarea id="missionObjective" rows="4" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="datetime-local" id="missionStart" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Est. Duration (hours)</label>
+                        <input type="number" id="missionDuration" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Target Depth (meters)</label>
+                        <input type="number" id="missionDepth" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="missionPriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                            <option value="Critical">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addMissionModal')">Cancel</button>
+                    <button type="submit" class="btn">Start Mission</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Crew Modal -->
+    <div id="addCrewModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addCrewModal')">×</button>
+            <div class="modal-header">Add Crew Member</div>
+            <form onsubmit="addCrew(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" id="crewFirst" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" id="crewLast" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rank</label>
+                        <select id="crewRank" required>
+                            <option value="">Select Rank</option>
+                            <option value="Admiral">Admiral</option>
+                            <option value="Captain">Captain</option>
+                            <option value="Commander">Commander</option>
+                            <option value="Lieutenant">Lieutenant</option>
+                            <option value="Ensign">Ensign</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Position</label>
+                        <select id="crewPosition" required>
+                            <option value="">Select Position</option>
+                            <option value="Captain">Captain</option>
+                            <option value="Executive Officer">Executive Officer</option>
+                            <option value="Navigator">Navigator</option>
+                            <option value="Engineer">Engineer</option>
+                            <option value="Sonar Officer">Sonar Officer</option>
+                            <option value="Weapons Officer">Weapons Officer</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Assigned Submarine</label>
+                        <select id="crewSub" required>
+                            <option value="">Choose submarine</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Years of Service</label>
+                        <input type="number" id="crewYears" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addCrewModal')">Cancel</button>
+                    <button type="submit" class="btn">Add Crew Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Maintenance Modal -->
+    <div id="addMaintenanceModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addMaintenanceModal')">×</button>
+            <div class="modal-header">Schedule Maintenance</div>
+            <form onsubmit="addMaintenance(event)">
+                <div class="form-group">
+                    <label>Select Submarine</label>
+                    <select id="mainSub" required>
+                        <option value="">Choose submarine</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Maintenance Type</label>
+                    <select id="mainType" required>
+                        <option value="">Select Type</option>
+                        <option value="Hull Inspection">Hull Inspection</option>
+                        <option value="Engine Overhaul">Engine Overhaul</option>
+                        <option value="System Update">System Update</option>
+                        <option value="Battery Service">Battery Service</option>
+                        <option value="Sonar Calibration">Sonar Calibration</option>
+                    </select>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" id="mainStart" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Est. Completion</label>
+                        <input type="date" id="mainEnd" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="mainPriority" required>
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Cost Estimate ($)</label>
+                        <input type="number" id="mainCost" min="0" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addMaintenanceModal')">Cancel</button>
+                    <button type="submit" class="btn">Schedule Maintenance</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Inventory Modal -->
+    <div id="addInventoryModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('addInventoryModal')">×</button>
+            <div class="modal-header">Add Inventory Item</div>
+            <form onsubmit="addInventory(event)">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input type="text" id="invName" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select id="invCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Spare Parts">Spare Parts</option>
+                            <option value="Ammunition">Ammunition</option>
+                            <option value="Supplies">Supplies</option>
+                            <option value="Equipment">Equipment</option>
+                            <option value="Electronics">Electronics</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Unit</label>
+                        <select id="invUnit" required>
+                            <option value="">Select Unit</option>
+                            <option value="Units">Units</option>
+                            <option value="Kg">Kg</option>
+                            <option value="Liters">Liters</option>
+                            <option value="Meters">Meters</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Quantity</label>
+                        <input type="number" id="invQuantity" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Reorder Level</label>
+                        <input type="number" id="invReorder" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Storage Location</label>
+                    <input type="text" id="invLocation" placeholder="e.g., Storage Bay 3" required>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addInventoryModal')">Cancel</button>
+                    <button type="submit" class="btn">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let data = {
+            submarines: [],
+            missions: [],
+            crew: [],
+            maintenance: [],
+            inventory: [],
+            reports: [],
+            activities: []
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            setupNavigation();
+            updateClock();
+            setInterval(updateClock, 1000);
+            addSampleData();
+        });
+
+        function setupNavigation() {
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const page = btn.dataset.page;
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    btn.classList.add('active');
+                    document.getElementById(page).classList.add('active');
+                    updatePageTitle(page);
+                });
+            });
+        }
+
+        function updatePageTitle(page) {
+            const titles = {
+                dashboard: { title: 'Dashboard', subtitle: 'Overview of fleet operations' },
+                submarines: { title: 'Submarines', subtitle: 'Manage fleet submarines' },
+                missions: { title: 'Missions', subtitle: 'Track active and completed missions' },
+                crew: { title: 'Crew Management', subtitle: 'Manage crew assignments and records' },
+                maintenance: { title: 'Maintenance', subtitle: 'Schedule and track maintenance' },
+                inventory: { title: 'Inventory', subtitle: 'Manage fleet supplies and equipment' },
+                reports: { title: 'Reports', subtitle: 'Generate and view reports' }
+            };
+            const info = titles[page];
+            document.getElementById('pageTitle').textContent = info.title;
+            document.getElementById('pageSubtitle').textContent = info.subtitle;
+        }
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('currentTime').textContent = now.toUTCString().split(' ')[4];
+        }
+
+        function openAddSubmarineModal() {
+            document.getElementById('addSubmarineModal').classList.add('active');
+        }
+
+        function openAddMissionModal() {
+            updateSelectOptions();
+            document.getElementById('addMissionModal').classList.add('active');
+        }
+
+        function openAddCrewModal() {
+            updateSelectOptions();
+            document.getElementById('addCrewModal').classList.add('active');
+        }
+
+        function openAddMaintenanceModal() {
+            updateSelectOptions();
+            document.getElementById('addMaintenanceModal').classList.add('active');
+        }
+
+        function openAddInventoryModal() {
+            document.getElementById('addInventoryModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function updateSelectOptions() {
+            const subs = data.submarines.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            document.getElementById('missionSub').innerHTML = '<option value="">Choose a submarine</option>' + subs;
+            document.getElementById('crewSub').innerHTML = '<option value="">Choose submarine</option>' + subs;
+            document.getElementById('mainSub').innerHTML = '<option value="">Choose submarine</option>' + subs;
+        }
+
+        function addSubmarine(e) {
+            e.preventDefault();
+            const submarine = {
+                id: Date.now(),
+                name: document.getElementById('subName').value,
+                class: document.getElementById('subClass').value,
+                year: document.getElementById('subYear').value,
+                maxDepth: document.getElementById('subMaxDepth').value,
+                crew: document.getElementById('subCrew').value,
+                displacement: document.getElementById('subDisplacement').value,
+                status: 'Operational',
+                currentDepth: 0,
+                battery: 100
+            };
+            data.submarines.push(submarine);
+            addActivity(`Added submarine ${submarine.name}`);
+            saveData();
+            renderSubmarines();
+            updateDashboard();
+            closeModal('addSubmarineModal');
+            document.querySelector('#addSubmarineModal form').reset();
+        }
+
+        function addMission(e) {
+            e.preventDefault();
+            const subId = document.getElementById('missionSub').value;
+            const sub = data.submarines.find(s => s.id == subId);
+            const mission = {
+                id: 'MIS-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                submarine: sub.name,
+                submariineId: subId,
+                objective: document.getElementById('missionObjective').value,
+                status: 'In Progress',
+                startDate: new Date(document.getElementById('missionStart').value).toLocaleDateString(),
+                duration: document.getElementById('missionDuration').value,
+                targetDepth: document.getElementById('missionDepth').value,
+                priority: document.getElementById('missionPriority').value,
+                progress: 0
+            };
+            data.missions.push(mission);
+            addActivity(`Started mission ${mission.id} on ${mission.submarine}`);
+            saveData();
+            renderMissions();
+            updateDashboard();
+            closeModal('addMissionModal');
+            document.querySelector('#addMissionModal form').reset();
+        }
+
+        function addCrew(e) {
+            e.preventDefault();
+            const subId = document.getElementById('crewSub').value;
+            const sub = data.submarines.find(s => s.id == subId);
+            const member = {
+                id: Date.now(),
+                name: document.getElementById('crewFirst').value + ' ' + document.getElementById('crewLast').value,
+                rank: document.getElementById('crewRank').value,
+                position: document.getElementById('crewPosition').value,
+                assignedSub: sub.name,
+                submariineId: subId,
+                status: 'Active',
+                yearsService: document.getElementById('crewYears').value
+            };
+            data.crew.push(member);
+            addActivity(`Added crew member ${member.name}`);
+            saveData();
+            renderCrew();
+            updateDashboard();
+            closeModal('addCrewModal');
+            document.querySelector('#addCrewModal form').reset();
+        }
+
+        function addMaintenance(e) {
+            e.preventDefault();
+            const subId = document.getElementById('mainSub').value;
+            const sub = data.submarines.find(s => s.id == subId);
+            const maintenance = {
+                id: Date.now(),
+                submarine: sub.name,
+                submariineId: subId,
+                type: document.getElementById('mainType').value,
+                status: 'Scheduled',
+                startDate: document.getElementById('mainStart').value,
+                endDate: document.getElementById('mainEnd').value,
+                priority: document.getElementById('mainPriority').value,
+                cost: document.getElementById('mainCost').value
+            };
+            data.maintenance.push(maintenance);
+            addActivity(`Scheduled ${maintenance.type} for ${maintenance.submarine}`);
+            saveData();
+            renderMaintenance();
+            updateDashboard();
+            closeModal('addMaintenanceModal');
+            document.querySelector('#addMaintenanceModal form').reset();
+        }
+
+        function addInventory(e) {
+            e.preventDefault();
+            const item = {
+                id: Date.now(),
+                name: document.getElementById('invName').value,
+                category: document.getElementById('invCategory').value,
+                quantity: document.getElementById('invQuantity').value,
+                unit: document.getElementById('invUnit').value,
+                location: document.getElementById('invLocation').value,
+                reorderLevel: document.getElementById('invReorder').value
+            };
+            data.inventory.push(item);
+            addActivity(`Added inventory item: ${item.name}`);
+            saveData();
+            renderInventory();
+            updateDashboard();
+            closeModal('addInventoryModal');
+            document.querySelector('#addInventoryModal form').reset();
+        }
+
+        function renderSubmarines() {
+            const tbody = document.getElementById('submarinesTable');
+            if (data.submarines.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No submarines added yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.submarines.map(sub => `
+                <tr>
+                    <td><strong>${sub.name}</strong></td>
+                    <td>${sub.class}</td>
+                    <td><span class="status-badge status-${sub.status.toLowerCase()}">${sub.status}</span></td>
+                    <td>${sub.currentDepth} / ${sub.maxDepth}</td>
+                    <td>${data.crew.filter(c => c.submariineId == sub.id).length} / ${sub.crew}</td>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 0.5rem;">
+                            <div class="progress-bar" style="flex: 1;">
+                                <div class="progress-fill" style="width: ${sub.battery}%"></div>
+                            </div>
+                            ${sub.battery}%
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small" onclick="editSubmarine(${sub.id})">Edit</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteSubmarine(${sub.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMissions() {
+            const tbody = document.getElementById('missionsTable');
+            if (data.missions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No missions in progress</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.missions.map(mission => `
+                <tr>
+                    <td><strong>${mission.id}</strong></td>
+                    <td>${mission.submarine}</td>
+                    <td>${mission.objective.substring(0, 30)}...</td>
+                    <td><span class="status-badge status-${mission.status.toLowerCase().replace(' ', '-')}">${mission.status}</span></td>
+                    <td>${mission.startDate}</td>
+                    <td>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${mission.progress}%"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small" onclick="updateMissionProgress(${data.missions.indexOf(mission)})">Update</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteMission('${mission.id}')">Cancel</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderCrew() {
+            const tbody = document.getElementById('crewTable');
+            if (data.crew.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No crew members added yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.crew.map(member => `
+                <tr>
+                    <td><strong>${member.name}</strong></td>
+                    <td>${member.rank}</td>
+                    <td>${member.position}</td>
+                    <td>${member.assignedSub}</td>
+                    <td><span class="status-badge status-operational">${member.status}</span></td>
+                    <td>${member.yearsService}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small" onclick="editCrew(${member.id})">Edit</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteCrew(${member.id})">Remove</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMaintenance() {
+            const tbody = document.getElementById('maintenanceTable');
+            if (data.maintenance.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No maintenance scheduled</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.maintenance.map(maint => `
+                <tr>
+                    <td><strong>${maint.submarine}</strong></td>
+                    <td>${maint.type}</td>
+                    <td><span class="status-badge status-${maint.status.toLowerCase()}">${maint.status}</span></td>
+                    <td>${maint.startDate}</td>
+                    <td>${maint.endDate}</td>
+                    <td><span class="status-badge" style="background: ${maint.priority === 'High' ? '#f8d7da' : maint.priority === 'Medium' ? '#fff3cd' : '#d4edda'}; color: ${maint.priority === 'High' ? '#721c24' : maint.priority === 'Medium' ? '#856404' : '#155724'};">${maint.priority}</span></td>
+                    <td>
+                        <button class="btn btn-small btn-danger" onclick="deleteMaintenance(${maint.id})">Cancel</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderInventory() {
+            const tbody = document.getElementById('inventoryTable');
+            if (data.inventory.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 3rem; color: #6c757d;">No inventory items</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.inventory.map(item => `
+                <tr>
+                    <td><strong>${item.name}</strong></td>
+                    <td>${item.category}</td>
+                    <td><strong>${item.quantity}</strong></td>
+                    <td>${item.unit}</td>
+                    <td>${item.location}</td>
+                    <td>${item.reorderLevel}</td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="btn btn-small" onclick="editInventory(${item.id})">Edit</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteInventory(${item.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateDashboard() {
+            const subs = data.submarines;
+            const operational = subs.filter(s => s.status === 'Operational').length;
+            const maintenance = subs.filter(s => s.status === 'Maintenance').length;
+            const alert = subs.filter(s => s.status === 'Alert').length;
+            const total = subs.length;
+
+            document.getElementById('totalSubs').textContent = total;
+            document.getElementById('operationalSubs').textContent = operational;
+            document.getElementById('maintenanceSubs').textContent = maintenance;
+            document.getElementById('alertSubs').textContent = alert;
+
+            document.getElementById('dashOperational').textContent = operational;
+            document.getElementById('dashMaintenance').textContent = maintenance;
+            document.getElementById('dashAlert').textContent = alert;
+
+            const opPct = total > 0 ? Math.round((operational / total) * 100) : 0;
+            const maintPct = total > 0 ? Math.round((maintenance / total) * 100) : 0;
+            const alertPct = total > 0 ? Math.round((alert / total) * 100) : 0;
+
+            document.getElementById('dashOperationalPct').textContent = opPct + '%';
+            document.getElementById('dashMaintenancePct').textContent = maintPct + '%';
+            document.getElementById('dashAlertPct').textContent = alertPct + '%';
+
+            renderRecentActivities();
+        }
+
+        function renderRecentActivities() {
+            const activities = data.activities.slice(-5).reverse();
+            const container = document.getElementById('recentActivities');
+            if (activities.length === 0) {
+                container.innerHTML = '<p style="color: #6c757d; text-align: center; padding: 2rem;">No recent activities</p>';
+                return;
+            }
+            container.innerHTML = activities.map(act => `
+                <div style="padding: 0.75rem; border-bottom: 1px solid #e9ecef; display: flex; justify-content: space-between; align-items: center;">
+                    <span>${act.message}</span>
+                    <span style="color: #6c757d; font-size: 0.85rem;">${act.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function deleteSubmarine(id) {
+            if (confirm('Delete this submarine?')) {
+                data.submarines = data.submarines.filter(s => s.id !== id);
+                saveData();
+                renderSubmarines();
+                updateDashboard();
+            }
+        }
+
+        function deleteMission(id) {
+            if (confirm('Cancel this mission?')) {
+                data.missions = data.missions.filter(m => m.id !== id);
+                saveData();
+                renderMissions();
+                updateDashboard();
+            }
+        }
+
+        function deleteCrew(id) {
+            if (confirm('Remove this crew member?')) {
+                data.crew = data.crew.filter(c => c.id !== id);
+                saveData();
+                renderCrew();
+                updateDashboard();
+            }
+        }
+
+        function deleteMaintenance(id) {
+            if (confirm('Cancel this maintenance?')) {
+                data.maintenance = data.maintenance.filter(m => m.id !== id);
+                saveData();
+                renderMaintenance();
+                updateDashboard();
+            }
+        }
+
+        function deleteInventory(id) {
+            if (confirm('Delete this item?')) {
+                data.inventory = data.inventory.filter(i => i.id !== id);
+                saveData();
+                renderInventory();
+            }
+        }
+
+        function updateMissionProgress(index) {
+            const newProgress = prompt('Enter progress percentage (0-100):', data.missions[index].progress);
+            if (newProgress !== null && !isNaN(newProgress)) {
+                data.missions[index].progress = Math.min(100, Math.max(0, parseInt(newProgress)));
+                if (data.missions[index].progress === 100) {
+                    data.missions[index].status = 'Completed';
+                }
+                saveData();
+                renderMissions();
+            }
+        }
+
+        function generateReport(type) {
+            const report = {
+                id: 'RPT-' + Math.random().toString(36).substr(2, 9).toUpperCase(),
+                type: type,
+                name: type.charAt(0).toUpperCase() + type.slice(1) + ' Report',
+                generated: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString()
+            };
+            data.reports.push(report);
+            saveData();
+            alert(`Report ${report.id} generated successfully!`);
+            renderReports();
+        }
+
+        function renderReports() {
+            const tbody = document.getElementById('reportsTable');
+            if (data.reports.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 3rem; color: #6c757d;">No reports generated yet</td></tr>';
+                return;
+            }
+            tbody.innerHTML = data.reports.map(report => `
+                <tr>
+                    <td><strong>${report.name}</strong></td>
+                    <td>${report.type}</td>
+                    <td>${report.generated}</td>
+                    <td><button class="btn btn-small">Download</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function addActivity(message) {
+            const now = new Date();
+            data.activities.push({
+                message: message,
+                time: now.toLocaleTimeString()
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('submarineData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const stored = localStorage.getItem('submarineData');
+            if (stored) {
+                data = JSON.parse(stored);
+            }
+        }
+
+        function addSampleData() {
+            if (data.submarines.length === 0) {
+                data.submarines = [
+                    { id: 1, name: 'USS Virginia', class: 'Virginia', year: 2004, maxDepth: 600, crew: 134, displacement: 7800, status: 'Operational', currentDepth: 250, battery: 95 },
+                    { id: 2, name: 'HMS Astute', class: 'Astute', year: 2010, maxDepth: 500, crew: 97, displacement: 7400, status: 'Operational', currentDepth: 100, battery: 88 },
+                    { id: 3, name: 'USS Ohio', class: 'Ohio', year: 1994, maxDepth: 700, crew: 155, displacement: 18700, status: 'Maintenance', currentDepth: 0, battery: 75 }
+                ];
+                data.crew = [
+                    { id: 101, name: 'Captain John Smith', rank: 'Captain', position: 'Captain', assignedSub: 'USS Virginia', submariineId: 1, status: 'Active', yearsService: 20 },
+                    { id: 102, name: 'Commander Michael Brown', rank: 'Commander', position: 'Executive Officer', assignedSub: 'USS Virginia', submariineId: 1, status: 'Active', yearsService: 15 },
+                    { id: 103, name: 'Lieutenant Sarah Johnson', rank: 'Lieutenant', position: 'Navigator', assignedSub: 'HMS Astute', submariineId: 2, status: 'Active', yearsService: 8 }
+                ];
+                data.missions = [
+                    { id: 'MIS-001', submarine: 'USS Virginia', submariineId: 1, objective: 'Arctic patrol and intelligence gathering', status: 'In Progress', startDate: '3/1/2026', duration: 72, targetDepth: 400, priority: 'High', progress: 45 },
+                    { id: 'MIS-002', submarine: 'HMS Astute', submariineId: 2, objective: 'Training exercise', status: 'In Progress', startDate: '3/3/2026', duration: 24, targetDepth: 300, priority: 'Medium', progress: 60 }
+                ];
+                data.maintenance = [
+                    { id: 201, submarine: 'USS Ohio', submariineId: 3, type: 'Engine Overhaul', status: 'In Progress', startDate: '3/1/2026', endDate: '3/15/2026', priority: 'High', cost: 5000000 }
+                ];
+                data.inventory = [
+                    { id: 301, name: 'Torpedo Mark 48', category: 'Ammunition', quantity: 24, unit: 'Units', location: 'Torpedo Room', reorderLevel: 10 },
+                    { id: 302, name: 'Diesel Fuel', category: 'Supplies', quantity: 500000, unit: 'Liters', location: 'Fuel Tank', reorderLevel: 100000 },
+                    { id: 303, name: 'Hull Inspection Equipment', category: 'Equipment', quantity: 3, unit: 'Units', location: 'Maintenance Bay', reorderLevel: 1 }
+                ];
+                addActivity('System initialized with sample data');
+                saveData();
+            }
+            renderSubmarines();
+            renderMissions();
+            renderCrew();
+            renderMaintenance();
+            renderInventory();
+            renderReports();
+            updateDashboard();
+        }
+    </script>
+</body>
+</html>
